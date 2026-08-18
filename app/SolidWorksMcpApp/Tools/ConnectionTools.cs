@@ -1,4 +1,4 @@
-using ModelContextProtocol.Server;
+﻿using ModelContextProtocol.Server;
 using SolidWorksBridge.SolidWorks;
 using System.ComponentModel;
 using System.Text.Json;
@@ -8,7 +8,7 @@ namespace SolidWorksMcpApp.Tools;
 [McpServerToolType]
 public class ConnectionTools(StaDispatcher sta, ISwConnectionManager connection)
 {
-    [McpServerTool, Description("Connect to SolidWorks via COM. The bridge first attaches to a live SolidWorks process when one is already running; otherwise it launches the newest registered SolidWorks version. The result includes the connection path plus the 2024-only support policy and newer-version development warning.")]
+    [McpServerTool, Description("Connect to SolidWorks via COM. The bridge first attaches to a live SolidWorks process when one is already running; otherwise it launches the newest registered SolidWorks version. The result includes the connection path plus the support policy for the compiled interop baseline and any newer-version development warning.")]
     public async Task<string> SolidWorksConnect()
     {
         var result = await sta.InvokeLoggedAsync(nameof(SolidWorksConnect), null, () =>
@@ -43,7 +43,7 @@ public class ConnectionTools(StaDispatcher sta, ISwConnectionManager connection)
         return "Disconnected from SolidWorks.";
     }
 
-    [McpServerTool, Description("Report the running SolidWorks revision, build metadata, executable path, and this bridge's compatibility classification relative to the compiled interop baseline. Use this before claiming 2025 or 2026 compatibility in a workflow.")]
+    [McpServerTool, Description("Report the running SolidWorks revision, build metadata, executable path, and this bridge's compatibility classification relative to the compiled interop baseline. Use this before claiming compatibility with any SolidWorks version other than the certified baseline in a workflow.")]
     public async Task<string> GetSolidWorksCompatibility()
     {
         var result = await sta.InvokeLoggedAsync(nameof(GetSolidWorksCompatibility), null, connection.GetCompatibilityInfo);

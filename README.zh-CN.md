@@ -28,11 +28,16 @@ SolidWorks MCP Server 用来把本机 SolidWorks 能力暴露成一个仅限 Win
 
 | SolidWorks 版本 | 支持状态 | 高风险修改工作流 |
 | --- | --- | --- |
-| 2024 | Certified | Enabled |
-| 2025 | Targeted | Enabled |
-| 2026 | Experimental | Blocked |
-| 早于 2024 | Unsupported | Blocked |
-| 晚于 2026 | Unsupported | Blocked |
+| 2025 | Certified | Enabled |
+| 2026 | Targeted | Enabled |
+| 2027 | Experimental | Blocked |
+| 早于 2025 | Unsupported | Blocked |
+| 晚于 2027 | Unsupported | Blocked |
+
+本项目基于 SolidWorks 2025 互操作程序集（revision 33）编译，上表由该基线在运行时推导得出，并非硬编码。
+由于 nuget.org 上的 `SolidWorks.Interop.*` 最高只发布到 32.1.0（SolidWorks 2024），这些程序集被内置在
+`third_party/solidworks-interop/` 目录下。如需将桥接层切换到其他 SolidWorks 版本，替换这些 DLL 并更新
+`SolidWorksInterop.props` 即可，整个支持矩阵会随之调整。
 
 ## 快速开始
 

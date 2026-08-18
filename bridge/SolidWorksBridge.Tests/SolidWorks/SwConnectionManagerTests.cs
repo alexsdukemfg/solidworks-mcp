@@ -1,4 +1,4 @@
-using Moq;
+﻿using Moq;
 using System.Runtime.InteropServices;
 using SolidWorksBridge.SolidWorks;
 
@@ -7,6 +7,29 @@ namespace SolidWorksBridge.Tests.SolidWorks;
 [Collection("SolidWorks Integration")]
 public class SwConnectionManagerTests
 {
+    // Ground truth for every other compatibility test in this file. The rest derive their
+    // expectations from the compiled baseline so they survive a deliberate interop bump, which
+    // means none of them would notice if the vendored assemblies were swapped for the wrong
+    // release or if the revision-to-marketing-year mapping drifted. This test pins both, and is
+    // meant to be updated by hand — and only on purpose — when the bridge is retargeted.
+    [Fact]
+    public void CompiledInteropBaseline_IsVendoredSolidWorks2025()
+    {
+        Assert.Equal("33.5.0", SwConnectionManager.CompiledInteropVersion);
+        Assert.Equal(33, SwConnectionManager.CompiledInteropRevisionMajor);
+        Assert.Equal(2025, SwConnectionManager.CompiledInteropMarketingYear);
+    }
+
+    // Compatibility expectations are anchored to whichever interop the bridge is compiled
+    // against, so bumping the vendored SolidWorks.Interop.* assemblies shifts these tests with
+    // the support matrix instead of leaving stale marketing years behind.
+    private static int BaselineRevision => SwConnectionManager.CompiledInteropRevisionMajor;
+
+    private static int BaselineYear => SwConnectionManager.CompiledInteropMarketingYear
+        ?? throw new InvalidOperationException("The compiled interop revision must map to a marketing year.");
+
+    private static string RevisionNumberFor(int revisionMajor) => $"{revisionMajor}.0.0";
+
     private static Mock<ISldWorksApp> VersionedApp(string revisionNumber)
     {
         var app = new Mock<ISldWorksApp>();
@@ -265,7 +288,7 @@ public class SwConnectionManagerTests
     [Fact]
     public void GetCompatibilityInfo_OnInteropBaseline_ReturnsCertifiedBaseline()
     {
-        var app = VersionedApp("32.0.0");
+        var app = VersionedApp(RevisionNumberFor(BaselineRevision));
         var connector = new Mock<ISwComConnector>();
         connector.Setup(c => c.GetActiveInstance()).Returns(app.Object);
 
@@ -275,14 +298,14 @@ public class SwConnectionManagerTests
 
         Assert.Equal("certified-baseline", result.CompatibilityState);
         Assert.NotNull(result.ConnectionVersionCheck);
-        Assert.Equal("supported-2024-baseline", result.ConnectionVersionCheck!.Status);
+        Assert.Equal($"supported-{BaselineYear}-baseline", result.ConnectionVersionCheck!.Status);
         Assert.True(result.ConnectionVersionCheck.IsSupportedBaseline);
-        Assert.Equal("32.1.0", result.InteropVersion);
-        Assert.Equal(32, result.InteropRevisionMajor);
-        Assert.Equal(2024, result.InteropMarketingYear);
-        Assert.Equal("32.0.0", result.RuntimeVersion.RevisionNumber);
-        Assert.Equal(32, result.RuntimeVersion.RevisionMajor);
-        Assert.Equal(2024, result.RuntimeVersion.MarketingYear);
+        Assert.Equal(SwConnectionManager.CompiledInteropVersion, result.InteropVersion);
+        Assert.Equal(BaselineRevision, result.InteropRevisionMajor);
+        Assert.Equal(BaselineYear, result.InteropMarketingYear);
+        Assert.Equal(RevisionNumberFor(BaselineRevision), result.RuntimeVersion.RevisionNumber);
+        Assert.Equal(BaselineRevision, result.RuntimeVersion.RevisionMajor);
+        Assert.Equal(BaselineYear, result.RuntimeVersion.MarketingYear);
         Assert.Equal("swLicenseType_Full", result.License.Name);
         Assert.Equal(0, result.License.Value);
         Assert.Equal("certified", result.RuntimeSupport.ProductSupportLevel);
@@ -294,7 +317,7 @@ public class SwConnectionManagerTests
     [Fact]
     public void GetCompatibilityInfo_OnNextMajor_ReturnsPlannedNextVersion()
     {
-        var app = VersionedApp("33.0.0");
+        var app = VersionedApp(RevisionNumberFor(BaselineRevision + 1));
         var connector = new Mock<ISwComConnector>();
         connector.Setup(c => c.GetActiveInstance()).Returns(app.Object);
 
@@ -304,10 +327,10 @@ public class SwConnectionManagerTests
 
         Assert.Equal("planned-next-version", result.CompatibilityState);
         Assert.NotNull(result.ConnectionVersionCheck);
-        Assert.Equal("targeted-2025", result.ConnectionVersionCheck!.Status);
+        Assert.Equal($"targeted-{BaselineYear + 1}", result.ConnectionVersionCheck!.Status);
         Assert.False(result.ConnectionVersionCheck.IsSupportedBaseline);
-        Assert.Equal(33, result.RuntimeVersion.RevisionMajor);
-        Assert.Equal(2025, result.RuntimeVersion.MarketingYear);
+        Assert.Equal(BaselineRevision + 1, result.RuntimeVersion.RevisionMajor);
+        Assert.Equal(BaselineYear + 1, result.RuntimeVersion.MarketingYear);
         Assert.Equal("swLicenseType_Full", result.License.Name);
         Assert.Equal("targeted", result.RuntimeSupport.ProductSupportLevel);
         Assert.Contains(result.RuntimeSupport.CapabilitySupport, entry =>
@@ -319,7 +342,7 @@ public class SwConnectionManagerTests
     [Fact]
     public void GetCompatibilityInfo_OnExperimentalDiscoveryVersion_ReturnsExperimentalRuntimeSupport()
     {
-        var app = VersionedApp("34.0.0");
+        var app = VersionedApp(RevisionNumberFor(BaselineRevision + 2));
         var connector = new Mock<ISwComConnector>();
         connector.Setup(c => c.GetActiveInstance()).Returns(app.Object);
 
@@ -329,9 +352,9 @@ public class SwConnectionManagerTests
 
         Assert.Equal("unsupported-newer-version", result.CompatibilityState);
         Assert.NotNull(result.ConnectionVersionCheck);
-        Assert.Equal("experimental-2026", result.ConnectionVersionCheck!.Status);
-        Assert.Equal(34, result.RuntimeVersion.RevisionMajor);
-        Assert.Equal(2026, result.RuntimeVersion.MarketingYear);
+        Assert.Equal($"experimental-{BaselineYear + 2}", result.ConnectionVersionCheck!.Status);
+        Assert.Equal(BaselineRevision + 2, result.RuntimeVersion.RevisionMajor);
+        Assert.Equal(BaselineYear + 2, result.RuntimeVersion.MarketingYear);
         Assert.Equal("experimental", result.RuntimeSupport.ProductSupportLevel);
         Assert.Contains(result.RuntimeSupport.CapabilitySupport, entry =>
             entry.CapabilityId == SolidWorksSupportMatrix.ConnectionAndIntrospectionCapability
@@ -344,7 +367,7 @@ public class SwConnectionManagerTests
     [Fact]
     public void GetCompatibilityInfo_OnOlderMajor_ReturnsUnsupportedOlderVersion()
     {
-        var app = VersionedApp("31.0.0");
+        var app = VersionedApp(RevisionNumberFor(BaselineRevision - 1));
         var connector = new Mock<ISwComConnector>();
         connector.Setup(c => c.GetActiveInstance()).Returns(app.Object);
 
@@ -354,10 +377,10 @@ public class SwConnectionManagerTests
 
         Assert.Equal("unsupported-older-version", result.CompatibilityState);
         Assert.NotNull(result.ConnectionVersionCheck);
-        Assert.Equal("unsupported-before-2024", result.ConnectionVersionCheck!.Status);
+        Assert.Equal($"unsupported-before-{BaselineYear}", result.ConnectionVersionCheck!.Status);
         Assert.False(result.ConnectionVersionCheck.IsSupportedBaseline);
-        Assert.Equal(31, result.RuntimeVersion.RevisionMajor);
-        Assert.Equal(2023, result.RuntimeVersion.MarketingYear);
+        Assert.Equal(BaselineRevision - 1, result.RuntimeVersion.RevisionMajor);
+        Assert.Equal(BaselineYear - 1, result.RuntimeVersion.MarketingYear);
         Assert.Equal("swLicenseType_Full", result.License.Name);
         Assert.Contains(result.Notices, notice => notice.Contains("older than the compiled interop baseline"));
     }
@@ -365,7 +388,7 @@ public class SwConnectionManagerTests
     [Fact]
     public void GetCompatibilityInfo_OnPremiumLicense_DecodesLicenseName()
     {
-        var app = VersionedApp("32.0.0");
+        var app = VersionedApp(RevisionNumberFor(BaselineRevision));
         app.Setup(a => a.GetCurrentLicenseType()).Returns(7);
         var connector = new Mock<ISwComConnector>();
         connector.Setup(c => c.GetActiveInstance()).Returns(app.Object);

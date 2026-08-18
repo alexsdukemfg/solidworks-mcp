@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Moq;
 using SolidWorksBridge.Models;
 using SolidWorksBridge.PipeServer;
@@ -269,7 +269,7 @@ public class AppBootstrapperTests
         Assert.Null(response.Error);
 
         string json = JsonSerializer.Serialize(response.Result, PipeMessageSerializer.Options);
-        Assert.Contains("\"interopMarketingYear\":2024", json);
+        Assert.Contains($"\"interopMarketingYear\":{SwConnectionManager.CompiledInteropMarketingYear}", json);
         Assert.Contains("\"productSupportLevel\":\"certified\"", json);
         Assert.Contains("\"productSupportLevel\":\"targeted\"", json);
         Assert.Contains("\"productSupportLevel\":\"experimental\"", json);

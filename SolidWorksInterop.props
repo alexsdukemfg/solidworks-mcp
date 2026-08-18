@@ -1,0 +1,35 @@
+<Project>
+
+  <!--
+    Single source of truth for the SolidWorks interop pin.
+
+    The interop assemblies are vendored under third_party/ rather than restored from nuget.org,
+    because nuget.org only publishes SolidWorks.Interop.* up to 32.1.0 (SolidWorks 2024). These
+    DLLs are the redistributable copies shipped in the SolidWorks install under api\redist; the
+    redist.txt next to them carries the redistribution terms.
+
+    The compiled assembly version of these references drives the entire support matrix.
+    SolidWorksSupportMatrix and SwConnectionManager derive the certified, targeted and
+    experimental marketing years from the interop revision, so swapping these DLLs for a
+    different release retargets the whole bridge.
+  -->
+
+  <PropertyGroup>
+    <SolidWorksInteropVersionDir>33.5.0</SolidWorksInteropVersionDir>
+    <SolidWorksInteropDir>$(MSBuildThisFileDirectory)third_party\solidworks-interop\$(SolidWorksInteropVersionDir)\</SolidWorksInteropDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="SolidWorks.Interop.sldworks">
+      <HintPath>$(SolidWorksInteropDir)SolidWorks.Interop.sldworks.dll</HintPath>
+      <Private>true</Private>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="SolidWorks.Interop.swconst">
+      <HintPath>$(SolidWorksInteropDir)SolidWorks.Interop.swconst.dll</HintPath>
+      <Private>true</Private>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+    </Reference>
+  </ItemGroup>
+
+</Project>

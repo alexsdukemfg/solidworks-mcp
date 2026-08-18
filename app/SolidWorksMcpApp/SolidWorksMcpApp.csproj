@@ -28,4 +28,6 @@
     <EmbeddedResource Include="resource\icon.png" LogicalName="SolidWorksMcpApp.TrayIconPng" />
   </ItemGroup>
 
+  <Import Project="..\..\SolidWorksInterop.props" />
+
 </Project>

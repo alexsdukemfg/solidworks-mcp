@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -14,8 +14,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="ModelContextProtocol" Version="1.2.0" />
     <PackageReference Include="Moq" Version="4.20.72" />
-    <PackageReference Include="SolidWorks.Interop.sldworks" Version="32.1.0" />
-    <PackageReference Include="SolidWorks.Interop.swconst" Version="32.1.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
@@ -43,5 +41,7 @@
     <Compile Include="..\..\app\SolidWorksMcpApp\Tools\ToolArgumentParsing.cs" Link="AppShared\Tools\ToolArgumentParsing.cs" />
     <Compile Include="..\..\app\SolidWorksMcpApp\Tools\WorkflowTools.cs" Link="AppShared\Tools\WorkflowTools.cs" />
   </ItemGroup>
+
+  <Import Project="..\..\SolidWorksInterop.props" />
 
 </Project>

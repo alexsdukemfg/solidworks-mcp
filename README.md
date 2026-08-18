@@ -28,11 +28,18 @@ This project ships as a single user-facing executable: `SolidWorksMcpApp.exe`.
 
 | SolidWorks version | Support status | High-risk mutation workflows |
 | --- | --- | --- |
-| 2024 | Certified | Enabled |
-| 2025 | Targeted | Enabled |
-| 2026 | Experimental | Blocked |
-| Older than 2024 | Unsupported | Blocked |
-| Newer than 2026 | Unsupported | Blocked |
+| 2025 | Certified | Enabled |
+| 2026 | Targeted | Enabled |
+| 2027 | Experimental | Blocked |
+| Older than 2025 | Unsupported | Blocked |
+| Newer than 2027 | Unsupported | Blocked |
+
+The bridge is compiled against the SolidWorks 2025 interop assemblies (revision 33), and the
+table above is derived from that baseline at runtime rather than hardcoded. Those assemblies are
+vendored under `third_party/solidworks-interop/` because nuget.org only publishes
+`SolidWorks.Interop.*` up to 32.1.0 (SolidWorks 2024). To retarget the bridge to a different
+SolidWorks release, replace the DLLs and update `SolidWorksInterop.props`; the whole support
+matrix shifts with them.
 
 ## Quick Start
 
