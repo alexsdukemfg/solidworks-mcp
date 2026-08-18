@@ -20,6 +20,12 @@ public sealed class StaDispatcher : IDisposable
     {
         _thread = new Thread(() =>
         {
+            // Registered here rather than by the caller because a COM message filter is per-thread
+            // and only has effect on the thread that owns the SolidWorks COM objects. Without it,
+            // any call arriving while SolidWorks is mid-rebuild or mid-interference-check fails
+            // immediately with RPC_E_CALL_REJECTED instead of waiting for it to free up.
+            using var comMessageFilter = ComMessageFilter.Register();
+
             foreach (var action in _queue.GetConsumingEnumerable())
                 action();
         })

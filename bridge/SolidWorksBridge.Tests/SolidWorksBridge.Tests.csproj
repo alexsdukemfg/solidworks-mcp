@@ -29,6 +29,8 @@
   <ItemGroup>
     <Compile Include="..\..\app\SolidWorksMcpApp\ServerState.cs" Link="AppShared\ServerState.cs" />
     <Compile Include="..\..\app\SolidWorksMcpApp\Sta\StaDispatcher.cs" Link="AppShared\Sta\StaDispatcher.cs" />
+    <Compile Include="..\..\app\SolidWorksMcpApp\Sta\ComMessageFilter.cs" Link="AppShared\Sta\ComMessageFilter.cs" />
+    <Compile Include="..\..\app\SolidWorksMcpApp\Sta\ComRetryPolicy.cs" Link="AppShared\Sta\ComRetryPolicy.cs" />
     <Compile Include="..\..\app\SolidWorksMcpApp\Logging\ConnectionLoggingSwConnectionManager.cs" Link="AppShared\Logging\ConnectionLoggingSwConnectionManager.cs" />
     <Compile Include="..\..\app\SolidWorksMcpApp\Logging\ServerFileLog.cs" Link="AppShared\Logging\ServerFileLog.cs" />
     <Compile Include="..\..\app\SolidWorksMcpApp\Logging\ServerLogBuffer.cs" Link="AppShared\Logging\ServerLogBuffer.cs" />
